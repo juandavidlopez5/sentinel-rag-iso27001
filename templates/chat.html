@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentinel — NTC-ISO/IEC 27001</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- Fondo de cuadrícula técnica + viñeta, puramente decorativo -->
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-vignette" aria-hidden="true"></div>
+
+<div class="shell">
+
+  <!-- ── Barra de estado superior ───────────────────────────── -->
+  <header class="statusbar">
+    <div class="statusbar__brand">
+      <div class="radar" aria-hidden="true">
+        <span class="radar__ring radar__ring--1"></span>
+        <span class="radar__ring radar__ring--2"></span>
+        <span class="radar__core"></span>
+      </div>
+      <div class="statusbar__title">
+        <span class="statusbar__name">{{ asistente_nombre }}</span>
+        <span class="statusbar__role">{{ asistente_rol }}</span>
+      </div>
+    </div>
+
+    <div class="statusbar__meta">
+      <div class="meta-chip">
+        <span class="meta-chip__dot meta-chip__dot--online"></span>
+        <span>Sistema activo</span>
+      </div>
+      <div class="meta-chip">
+        <span class="meta-chip__label">DOC</span>
+        <span>NTC-ISO/IEC 27001:2013</span>
+      </div>
+      <div class="meta-chip">
+        <span class="meta-chip__label">MOTOR</span>
+        <span>RAG · Groq · Chroma</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Cuerpo: histórico de conversación ──────────────────── -->
+  <main class="conversation" id="conversation">
+
+    <div class="msg msg--bot" data-role="intro">
+      <div class="msg__avatar msg__avatar--bot">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L4 5.5V11C4 16.5 7.5 20.7 12 22C16.5 20.7 20 16.5 20 11V5.5L12 2Z"
+                stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M9 11.8L11.2 14L15.5 9" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="msg__bubble">
+        <p>
+          ¡Hola! Bienvenido. Soy <strong>{{ asistente_nombre }}</strong>, su punto de consulta
+          sobre la <strong>NTC-ISO/IEC 27001:2013</strong> — Sistemas de Gestión de la
+          Seguridad de la Información.
+        </p>
+        <p>
+          Pregúnteme sobre liderazgo, planificación, controles del Anexo A, auditorías
+          internas o cualquier requisito de la norma. Cada respuesta queda respaldada
+          con la página exacta del documento.
+        </p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ── Plantilla oculta de un turno de conversación (JS la clona) ── -->
+  <template id="tpl-user">
+    <div class="msg msg--user">
+      <div class="msg__bubble"></div>
+      <div class="msg__avatar msg__avatar--user">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M5 19.5C5 16 8 14 12 14C16 14 19 16 19 19.5" stroke="currentColor"
+                stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-bot">
+    <div class="msg msg--bot">
+      <div class="msg__avatar msg__avatar--bot">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L4 5.5V11C4 16.5 7.5 20.7 12 22C16.5 20.7 20 16.5 20 11V5.5L12 2Z"
+                stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M9 11.8L11.2 14L15.5 9" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="msg__bubble">
+        <p class="msg__text"></p>
+        <div class="evidence" hidden>
+          <span class="evidence__label">Evidencia</span>
+          <div class="evidence__chips"></div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-thinking">
+    <div class="msg msg--bot msg--thinking">
+      <div class="msg__avatar msg__avatar--bot msg__avatar--pulse">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L4 5.5V11C4 16.5 7.5 20.7 12 22C16.5 20.7 20 16.5 20 11V5.5L12 2Z"
+                stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M9 11.8L11.2 14L15.5 9" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="msg__bubble msg__bubble--thinking">
+        <span class="scan-label">Consultando la norma</span>
+        <span class="dot-pulse"><span></span><span></span><span></span></span>
+      </div>
+    </div>
+  </template>
+
+  <!-- ── Barra de entrada ────────────────────────────────────── -->
+  <footer class="composer">
+    <form id="form-chat" autocomplete="off">
+      <input
+        id="input-pregunta"
+        type="text"
+        placeholder="Escriba su consulta sobre la NTC-ISO/IEC 27001…"
+        aria-label="Escriba su pregunta"
+        required
+      />
+      <button type="submit" id="btn-enviar" aria-label="Enviar pregunta">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 12H20M20 12L14 6M20 12L14 18" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </form>
+    <p class="composer__hint">
+      Sentinel responde únicamente con base en el contenido de la norma indexada.
+    </p>
+  </footer>
+
+</div>
+
+<script src="{{ url_for('static', filename='chat.js') }}"></script>
+</body>
+</html>
